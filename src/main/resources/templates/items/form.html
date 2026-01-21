@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title th:text="${mode == 'edit'} ? 'Edit Item' : 'Add New Item'">Add New Item</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <!-- Breadcrumb -->
+    <div th:with="breadcrumbItems=${{{text: 'Items', url: '/items'}, {text: mode == 'edit' ? 'Edit Item' : 'Add New Item'}}}"
+         th:replace="~{fragments/breadcrumbs :: breadcrumb(${breadcrumbItems})}"></div>
+
+    <!-- Main Form Card -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="h4 mb-0">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        <span th:text="${mode == 'edit'} ? 'Edit Item' : 'Add New Item'">Add New Item</span>
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <form th:action="${mode == 'edit'} ? @{|/items/${item.id}|} : @{/items}"
+                          th:object="${item}"
+                          method="post"
+                          class="needs-validation"
+                          novalidate>
+
+                        <!-- Basic Information Section -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-muted mb-3">
+                                    <i class="bi bi-info-circle me-2"></i>Basic Information
+                                </h5>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div th:replace="~{fragments/forms :: text-field('SKU', 'sku', 'Enter unique SKU', true, 'Unique identifier for the item', 'bi-tag')}"></div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <div th:replace="~{fragments/forms :: text-field('Item Name', 'name', 'Enter item name', true, null, 'bi-box-seam')}"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div th:replace="~{fragments/forms :: textarea-field('Description', 'description', null, 'Enter item description (optional)', false, null, 'bi-textarea')}"></div>
+                        </div>
+
+                        <!-- Inventory Details Section -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="text-muted mb-3">
+                                    <i class="bi bi-bar-chart me-2"></i>Inventory Details
+                                </h5>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div th:replace="~{fragments/forms :: number-field('Quantity', 'quantity', 0, null, '0', true, null, 'bi-hash')}"></div>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <div th:replace="~{fragments/forms :: currency-field('Unit Price', 'unitPrice', false, 'Price per unit item')}"></div>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <div th:replace="~{fragments/forms :: text-field('Location', 'location', 'e.g., Aisle 1, Shelf B', false, null, 'bi-geo-alt')}"></div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="mt-4">
+                            <hr>
+                            <div th:replace="~{fragments/forms :: form-actions(${mode == 'edit'} ? ('/items/' + item.id) : '/items', 'Cancel', mode == 'edit' ? 'Update Item' : 'Create Item', mode == 'edit' ? 'bi-pencil' : 'bi-plus-circle')}"></div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card mt-3 border-info">
+                <div class="card-body">
+                    <h6 class="card-title text-info">
+                        <i class="bi bi-info-circle me-1"></i>Tips for Adding Items
+                    </h6>
+                    <ul class="mb-0 small text-muted">
+                        <li><strong>SKU</strong> must be unique and is required for item identification</li>
+                        <li><strong>Item name</strong> helps users quickly identify the product</li>
+                        <li><strong>Description</strong> provides additional details about the item</li>
+                        <li><strong>Quantity</strong> should reflect current stock levels</li>
+                        <li><strong>Unit price</strong> is used for inventory valuation</li>
+                        <li><strong>Location</strong> helps with physical inventory management</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

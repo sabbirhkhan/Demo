@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- Text Input Field -->
+<div th:fragment="text-field(label, field, placeholder, required, help, icon)"
+     class="mb-3">
+    <label th:for="${field}" class="form-label fw-semibold">
+        <i th:if="${icon}" th:class="'bi ' + ${icon} + ' me-1'"></i>
+        <span th:text="${label}">Label</span>
+        <span th:if="${required}" class="text-danger">*</span>
+    </label>
+    <input th:id="${field}" type="text" class="form-control"
+           th:field="*{__${field}__}" th:placeholder="${placeholder}"
+           th:required="${required}">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors(field)}" th:errors="*{__${field}__}"></div>
+    <div th:if="${help}" class="form-text text-muted" th:text="${help}">Help text</div>
+</div>
+
+<!-- Number Input Field -->
+<div th:fragment="number-field(label, field, min, step, placeholder, required, help, icon)"
+     class="mb-3">
+    <label th:for="${field}" class="form-label fw-semibold">
+        <i th:if="${icon}" th:class="'bi ' + ${icon} + ' me-1'"></i>
+        <span th:text="${label}">Label</span>
+        <span th:if="${required}" class="text-danger">*</span>
+    </label>
+    <input th:id="${field}" type="number" class="form-control"
+           th:field="*{__${field}__}" th:min="${min}" th:step="${step}"
+           th:placeholder="${placeholder}" th:required="${required}">
+    <div class="invalid-feedback" th:if="${#fields.hasErrors(field)}" th:errors="*{__${field}__}"></div>
+    <div th:if="${help}" class="form-text text-muted" th:text="${help}">Help text</div>
+</div>
+
+<!-- Textarea Field -->
+<div th:fragment="textarea-field(label, field, rows, placeholder, required, help, icon)"
+     class="mb-3">
+    <label th:for="${field}" class="form-label fw-semibold">
+        <i th:if="${icon}" th:class="'bi ' + ${icon} + ' me-1'"></i>
+        <span th:text="${label}">Label</span>
+        <span th:if="${required}" class="text-danger">*</span>
+    </label>
+    <textarea th:id="${field}" class="form-control" th:rows="${rows ?: 3}"
+              th:field="*{__${field}__}" th:placeholder="${placeholder}"
+              th:required="${required}"></textarea>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors(field)}" th:errors="*{__${field}__}"></div>
+    <div th:if="${help}" class="form-text text-muted" th:text="${help}">Help text</div>
+</div>
+
+<!-- Currency Input Field -->
+<div th:fragment="currency-field(label, field, required, help)"
+     class="mb-3">
+    <label th:for="${field}" class="form-label fw-semibold">
+        <i class="bi bi-currency-dollar me-1"></i>
+        <span th:text="${label}">Label</span>
+        <span th:if="${required}" class="text-danger">*</span>
+    </label>
+    <div class="input-group">
+        <span class="input-group-text">$</span>
+        <input th:id="${field}" type="number" min="0" step="0.01" class="form-control"
+               th:field="*{__${field}__}" placeholder="0.00" th:required="${required}">
+    </div>
+    <div class="invalid-feedback" th:if="${#fields.hasErrors(field)}" th:errors="*{__${field}__}"></div>
+    <div th:if="${help}" class="form-text text-muted" th:text="${help}">Help text</div>
+</div>
+
+<!-- Form Actions -->
+<div th:fragment="form-actions(cancelUrl, cancelText, submitText, submitIcon)"
+     class="d-flex justify-content-between align-items-center mt-4">
+    <a th:href="${cancelUrl}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>
+        <span th:text="${cancelText ?: 'Cancel'}">Cancel</span>
+    </a>
+    <button type="submit" class="btn btn-primary btn-lg">
+        <i th:class="'bi ' + ${submitIcon ?: 'bi-check-circle'} + ' me-1'"></i>
+        <span th:text="${submitText ?: 'Save'}">Save</span>
+    </button>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div th:fragment="delete-modal(itemId, itemName, deleteUrl)" class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Delete
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong th:text="${itemName}">this item</strong>?</p>
+                <p class="text-muted small">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form th:action="${deleteUrl}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i>Delete Item
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- Search Form -->
+<form th:fragment="inventory-search(action, query)" th:action="${action}" method="get" class="mb-4">
+    <div class="card">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-8">
+                    <label for="searchQuery" class="form-label fw-semibold">
+                        <i class="bi bi-search me-1"></i>Search Inventory
+                    </label>
+                    <input type="text" id="searchQuery" name="q" class="form-control"
+                           th:value="${query}" placeholder="Search by name, SKU, or location...">
+                </div>
+                <div class="col-md-4">
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search me-1"></i>Search
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-12">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Leave empty to show all items. Search matches name, SKU, and location.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Quick Stats -->
+<div th:fragment="stats(items)" class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="display-4 text-primary mb-2">
+                    <i class="bi bi-boxes"></i>
+                </div>
+                <h5 class="card-title">Total Items</h5>
+                <p class="card-text fs-4 fw-bold text-primary" th:text="${#lists.size(items)}">0</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="display-4 text-success mb-2">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <h5 class="card-title">In Stock</h5>
+                <p class="card-text fs-4 fw-bold text-success"
+                   th:text="${#aggregates.sum(items.![quantity > 0 ? quantity : 0])}">0</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="display-4 text-warning mb-2">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+                <h5 class="card-title">Low Stock</h5>
+                <p class="card-text fs-4 fw-bold text-warning"
+                   th:text="${#aggregates.sum(items.![quantity <= 5 && quantity > 0 ? 1 : 0])}">0</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="display-4 text-danger mb-2">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+                <h5 class="card-title">Out of Stock</h5>
+                <p class="card-text fs-4 fw-bold text-danger"
+                   th:text="${#aggregates.sum(items.![quantity == 0 ? 1 : 0])}">0</p>
+            </div>
+        </div>
+    </div>
+</div>
+</html>

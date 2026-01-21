@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- Inventory Items Table -->
+<table th:fragment="inventory-items(items)" class="table table-hover table-striped mb-0">
+    <thead class="table-dark">
+        <tr>
+            <th scope="col">
+                <i class="bi bi-tag me-1"></i>SKU
+            </th>
+            <th scope="col">
+                <i class="bi bi-box-seam me-1"></i>Name
+            </th>
+            <th scope="col" class="text-end">
+                <i class="bi bi-hash me-1"></i>Quantity
+            </th>
+            <th scope="col" class="text-end">
+                <i class="bi bi-currency-dollar me-1"></i>Unit Price
+            </th>
+            <th scope="col">
+                <i class="bi bi-geo-alt me-1"></i>Location
+            </th>
+            <th scope="col" class="text-center">
+                <i class="bi bi-gear me-1"></i>Actions
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="item : ${items}" th:if="${!#lists.isEmpty(items)}">
+            <td>
+                <code class="text-muted small" th:text="${item.sku}">SKU-001</code>
+            </td>
+            <td>
+                <div class="fw-semibold" th:text="${item.name}">Sample Item</div>
+                <div th:if="${item.description}" class="small text-muted text-truncate"
+                     th:text="${item.description}" style="max-width: 200px;">Description</div>
+            </td>
+            <td class="text-end">
+                <span th:class="'badge ' + ${item.quantity == 0 ? 'bg-danger' : item.quantity <= 5 ? 'bg-warning' : 'bg-success'}"
+                      th:text="${item.quantity}">0</span>
+            </td>
+            <td class="text-end">
+                <span class="fw-semibold text-success"
+                      th:text="'$' + ${#numbers.formatDecimal(item.unitPrice, 1, 2)}">$19.99</span>
+            </td>
+            <td>
+                <i class="bi bi-geo-alt text-muted me-1"></i>
+                <span th:text="${item.location ?: 'Not set'}">Aisle 1</span>
+            </td>
+            <td class="text-center">
+                <div class="btn-group" role="group">
+                    <a th:href="@{|/items/${item.id}|}" class="btn btn-sm btn-outline-primary"
+                       data-bs-toggle="tooltip" title="View Details">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <a th:href="@{|/items/${item.id}/edit|}" class="btn btn-sm btn-outline-secondary"
+                       data-bs-toggle="tooltip" title="Edit Item">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <button type="button" class="btn btn-sm btn-outline-danger"
+                            data-bs-toggle="modal" data-bs-target="#deleteModal"
+                            th:data-item-id="${item.id}" th:data-item-name="${item.name}"
+                            title="Delete Item">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(items)}">
+            <td colspan="6" class="text-center py-5">
+                <div class="text-muted">
+                    <i class="bi bi-inbox-fill fs-1 mb-2 d-block"></i>
+                    <strong>No items found</strong>
+                    <br>
+                    <small>Try adjusting your search or add a new item.</small>
+                </div>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- Pagination -->
+<nav th:fragment="pagination(page, baseUrl, query)" th:if="${page.totalPages > 1}" aria-label="Page navigation">
+    <ul class="pagination justify-content-center mt-4">
+        <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+            <a class="page-link"
+               th:href="@{${baseUrl}(page=${page.number-1}, size=${page.size}, q=${query})}">
+                <i class="bi bi-chevron-left"></i> Previous
+            </a>
+        </li>
+
+        <li th:each="pageNum : ${#numbers.sequence(0, page.totalPages-1)}"
+            class="page-item" th:classappend="${pageNum == page.number} ? 'active'">
+            <a class="page-link"
+               th:text="${pageNum + 1}"
+               th:href="@{${baseUrl}(page=${pageNum}, size=${page.size}, q=${query})}">1</a>
+        </li>
+
+        <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+            <a class="page-link"
+               th:href="@{${baseUrl}(page=${page.number+1}, size=${page.size}, q=${query})}">
+                Next <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+    </ul>
+
+    <p class="text-center text-muted small mt-2">
+        Showing <strong th:text="${page.number * page.size + 1}">1</strong> to
+        <strong th:text="${page.number * page.size + page.numberOfElements}">10</strong> of
+        <strong th:text="${page.totalElements}">100</strong> items
+    </p>
+</nav>
+</html>
